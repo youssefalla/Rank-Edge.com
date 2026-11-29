@@ -26,18 +26,12 @@ module.exports = async function handler(req, res) {
   if (body._gotcha) return res.status(200).json({ ok: true });
 
   var data = {
-    nom: String(body.nom || '').trim().slice(0, 100),
-    prenom: String(body.prenom || '').trim().slice(0, 100),
-    deuxiemePrenom: String(body.deuxieme_prenom || '').trim().slice(0, 100),
-    naissance: String(body.date_naissance || '').trim().slice(0, 20),
-    nationalite: String(body.nationalite || '').trim().slice(0, 60),
-    ville: String(body.ville || '').trim().slice(0, 100),
-    adresse: String(body.adresse_residence || '').trim().slice(0, 600),
+    nomComplet: String(body.nom_complet || '').trim().replace(/\s+/g, ' ').slice(0, 200),
     email: String(body.email || '').trim().slice(0, 200),
     whatsapp: String(body.whatsapp || '').trim().slice(0, 40)
   };
 
-  if (!data.nom || !data.prenom || !data.naissance || !data.nationalite || !data.ville || !data.adresse || !data.whatsapp ||
+  if (!data.nomComplet || !data.whatsapp ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
     return res.status(400).json({ error: 'Champs manquants ou invalides' });
   }
@@ -51,13 +45,7 @@ module.exports = async function handler(req, res) {
 
   var waLink = 'https://wa.me/' + data.whatsapp.replace(/\D/g, '');
   var rows = [
-    ['Nom', esc(data.nom)],
-    ['Prénom', esc(data.prenom)],
-    ['Deuxième prénom', esc(data.deuxiemePrenom || '—')],
-    ['Date de naissance', esc(data.naissance)],
-    ['Nationalité', esc(data.nationalite)],
-    ['Ville de résidence', esc(data.ville)],
-    ['Adresse de résidence', esc(data.adresse).replace(/\n/g, '<br>')],
+    ['Nom complet', esc(data.nomComplet)],
     ['E-mail', '<a href="mailto:' + esc(data.email) + '">' + esc(data.email) + '</a>'],
     ['WhatsApp', '<a href="' + esc(waLink) + '">' + esc(data.whatsapp) + '</a>']
   ];
@@ -73,13 +61,7 @@ module.exports = async function handler(req, res) {
     '</table></div>';
 
   var text = [
-    'Nom : ' + data.nom,
-    'Prénom : ' + data.prenom,
-    'Deuxième prénom : ' + (data.deuxiemePrenom || '—'),
-    'Date de naissance : ' + data.naissance,
-    'Nationalité : ' + data.nationalite,
-    'Ville de résidence : ' + data.ville,
-    'Adresse de résidence : ' + data.adresse,
+    'Nom complet : ' + data.nomComplet,
     'E-mail : ' + data.email,
     'WhatsApp : ' + data.whatsapp
   ].join('\n');
@@ -96,7 +78,7 @@ module.exports = async function handler(req, res) {
         from: process.env.RESEND_FROM || 'RankEdge <onboarding@resend.dev>',
         to: [process.env.RESEND_TO || 'youssefalla674@gmail.com'],
         reply_to: data.email,
-        subject: 'Nouvelle candidature — ' + [data.prenom, data.deuxiemePrenom, data.nom].filter(Boolean).join(' '),
+        subject: 'Nouvelle candidature — ' + data.nomComplet,
         html: html,
         text: text
       })
@@ -121,16 +103,12 @@ async function saveToSheet(data) {
     var r = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      // `row` is keyed by the sheet's column headers; the script adds any missing column itself
+      // `row` is keyed by the sheet's existing column headers; `nom` is the flat field older scripts read.
+      // The full name goes in the existing "Nom" column so the sheet layout stays unchanged.
       body: JSON.stringify(Object.assign({ secret: process.env.GOOGLE_SHEET_SECRET }, data, {
+        nom: data.nomComplet,
         row: {
-          'Nom': data.nom,
-          'Prénom': data.prenom,
-          'Deuxième prénom': data.deuxiemePrenom,
-          'Date de naissance': data.naissance,
-          'Nationalité': data.nationalite,
-          'Ville de résidence': data.ville,
-          'Adresse de résidence': data.adresse,
+          'Nom': data.nomComplet,
           'E-mail': data.email,
           'WhatsApp': data.whatsapp
         }

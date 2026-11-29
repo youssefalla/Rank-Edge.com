@@ -50,7 +50,6 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .field:last-of-type{margin-bottom:0}
 .field label{font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:0.2px}
 .field label .req{color:rgba(255,255,255,0.35);font-weight:500}
-.hint{font-size:12px;color:rgba(255,255,255,0.35);line-height:1.5;margin-top:-2px}
 
 .input-wrap{position:relative}
 .input-wrap .ico{position:absolute;left:15px;top:15px;width:18px;height:18px;color:rgba(255,255,255,0.35);
@@ -73,28 +72,12 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   color-scheme:dark;
   box-shadow:0 4px 24px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.08);
   transition:border-color 0.2s,background 0.2s,box-shadow 0.2s}
-.field textarea{resize:vertical;min-height:96px;line-height:1.55}
-.field select{width:100%;height:50px;display:block;min-width:0;cursor:pointer;
-  -webkit-appearance:none;appearance:none;
-  background:rgba(255,255,255,0.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.45)' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:0 36px 0 46px;color:#fff;
-  font-family:'DM Sans',sans-serif;font-size:15px;outline:none;color-scheme:dark;
-  box-shadow:0 4px 24px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.08);transition:border-color 0.2s,background-color 0.2s}
-.field select:invalid{color:rgba(255,255,255,0.4)}
-.field select:focus{border-color:rgba(255,255,255,0.4);background-color:rgba(255,255,255,0.12)}
-.field select option,.field select optgroup{background:#1a2338;color:#fff}
-.field.invalid select{border-color:rgba(255,92,92,0.7);background-color:rgba(255,92,92,0.06)}
 .field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,0.28)}
 .field input:focus,.field textarea:focus{
   border-color:rgba(255,255,255,0.4);
   background:rgba(255,255,255,0.12);
   box-shadow:0 4px 28px rgba(0,0,0,0.35),0 0 0 4px rgba(255,255,255,0.06),inset 0 1px 0 rgba(255,255,255,0.1)}
-.field input[type=date]::-webkit-calendar-picker-indicator{opacity:0.5;cursor:pointer;filter:invert(1)}
 .field input{display:block;min-width:0;max-width:100%;height:50px;line-height:normal}
-/* iOS Safari renders date inputs with their own width/height — force them to match the other fields */
-.field input[type=date]{padding-right:16px;-webkit-appearance:none;appearance:none;text-align:left}
-.field input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
-.field input[type=date]::-webkit-datetime-edit{padding:0}
 
 .field.invalid input,.field.invalid textarea{border-color:rgba(255,92,92,0.7);background:rgba(255,92,92,0.06)}
 .field.invalid .ico{color:#ff6b6b}
@@ -112,8 +95,15 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   box-shadow:0 4px 24px rgba(0,0,0,0.3),inset 0 1px 0 rgba(255,255,255,0.08);transition:border-color 0.2s,background-color 0.2s}
 .cc-wrap select:focus{border-color:rgba(255,255,255,0.4);background-color:rgba(255,255,255,0.12)}
 .cc-wrap select option{background:#1a2338;color:#fff}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.4rem}
-.row2 .field{margin-bottom:0}
+.email-warn{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;
+  background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.35);color:rgba(255,255,255,0.75);
+  font-size:13px;line-height:1.55}
+.email-warn svg{width:18px;height:18px;flex-shrink:0;color:#fbbf24;margin-top:1px}
+.email-warn b{color:#fcd34d;font-weight:700}
+.email-suggest{display:none;align-self:flex-start;background:none;border:none;padding:0;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:13px;color:#fcd34d;text-align:left}
+.email-suggest b{text-decoration:underline}
+.email-suggest.show{display:block}
 .wa .ico{color:#25D366 !important;opacity:0.85}
 
 /* Consent */
@@ -176,9 +166,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   nav{padding:1rem 1rem}
   .page-wrap{padding:6.5rem 1rem 4rem}
   .card{padding:1.4rem 1.1rem;border-radius:18px}
-  .row2{grid-template-columns:1fr;gap:1.4rem}
   .success-box{padding:2.5rem 1.1rem}
-  .field input,.field textarea,.field select,.cc-wrap select{font-size:16px}
+  .field input,.cc-wrap select{font-size:16px}
 }
 </style>
 
@@ -238,177 +227,34 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
 
     <div class="progress" aria-hidden="true">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      <span class="progress-text" id="progressText">0/8</span>
+      <span class="progress-text" id="progressText">0/3</span>
     </div>
 
     <form id="appForm" action="/api/application" method="POST" novalidate>
       <div class="card">
 
         <div class="field" data-field>
-          <label for="last_name">Nom <span class="req">*</span></label>
+          <label for="full_name">Nom complet <span class="req">*</span></label>
           <div class="input-wrap">
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <input type="text" id="last_name" name="nom" autocomplete="family-name" required minlength="2">
+            <input type="text" id="full_name" name="nom_complet" autocomplete="name" required minlength="3">
             <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
-          <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer votre nom.</span>
-        </div>
-
-        <div class="row2">
-          <div class="field" data-field>
-            <label for="first_name">Prénom <span class="req">*</span></label>
-            <div class="input-wrap">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" id="first_name" name="prenom" autocomplete="given-name" required minlength="2">
-              <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-            <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer votre prénom.</span>
-          </div>
-          <div class="field">
-            <label for="middle_name">Deuxième prénom <span class="req">(facultatif)</span></label>
-            <div class="input-wrap">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" id="middle_name" name="deuxieme_prenom" autocomplete="additional-name">
-            </div>
-          </div>
-        </div>
-
-        <div class="field" data-field>
-          <label for="birth_date">Date de naissance <span class="req">*</span></label>
-          <div class="input-wrap">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <input type="date" id="birth_date" name="date_naissance" autocomplete="bday" required>
-          </div>
-          <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer une date de naissance valide.</span>
-        </div>
-
-        <div class="row2">
-          <div class="field" data-field>
-            <label for="nationality">Nationalité <span class="req">*</span></label>
-            <div class="input-wrap">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <select id="nationality" name="nationalite" required>
-                <option value="" disabled selected>Sélectionnez</option>
-                <optgroup label="Les plus courantes">
-                <option>Française</option>
-                <option>Marocaine</option>
-                <option>Algérienne</option>
-                <option>Tunisienne</option>
-                <option>Belge</option>
-                <option>Suisse</option>
-                <option>Canadienne</option>
-                <option>Sénégalaise</option>
-                <option>Ivoirienne</option>
-                </optgroup>
-                <optgroup label="Toutes les nationalités">
-                <option>Afghane</option>
-                <option>Allemande</option>
-                <option>Américaine</option>
-                <option>Angolaise</option>
-                <option>Argentine</option>
-                <option>Autrichienne</option>
-                <option>Bangladaise</option>
-                <option>Béninoise</option>
-                <option>Brésilienne</option>
-                <option>Britannique</option>
-                <option>Bulgare</option>
-                <option>Burkinabè</option>
-                <option>Camerounaise</option>
-                <option>Chinoise</option>
-                <option>Colombienne</option>
-                <option>Comorienne</option>
-                <option>Congolaise</option>
-                <option>Croate</option>
-                <option>Danoise</option>
-                <option>Djiboutienne</option>
-                <option>Égyptienne</option>
-                <option>Émirienne</option>
-                <option>Espagnole</option>
-                <option>Éthiopienne</option>
-                <option>Finlandaise</option>
-                <option>Gabonaise</option>
-                <option>Ghanéenne</option>
-                <option>Grecque</option>
-                <option>Guinéenne</option>
-                <option>Haïtienne</option>
-                <option>Hongroise</option>
-                <option>Indienne</option>
-                <option>Indonésienne</option>
-                <option>Irakienne</option>
-                <option>Iranienne</option>
-                <option>Irlandaise</option>
-                <option>Italienne</option>
-                <option>Japonaise</option>
-                <option>Jordanienne</option>
-                <option>Kényane</option>
-                <option>Koweïtienne</option>
-                <option>Libanaise</option>
-                <option>Libyenne</option>
-                <option>Luxembourgeoise</option>
-                <option>Malgache</option>
-                <option>Malienne</option>
-                <option>Mauricienne</option>
-                <option>Mauritanienne</option>
-                <option>Mexicaine</option>
-                <option>Néerlandaise</option>
-                <option>Nigériane</option>
-                <option>Nigérienne</option>
-                <option>Norvégienne</option>
-                <option>Pakistanaise</option>
-                <option>Palestinienne</option>
-                <option>Philippine</option>
-                <option>Polonaise</option>
-                <option>Portugaise</option>
-                <option>Qatarienne</option>
-                <option>Roumaine</option>
-                <option>Russe</option>
-                <option>Saoudienne</option>
-                <option>Serbe</option>
-                <option>Suédoise</option>
-                <option>Syrienne</option>
-                <option>Tchadienne</option>
-                <option>Tchèque</option>
-                <option>Togolaise</option>
-                <option>Turque</option>
-                <option>Ukrainienne</option>
-                <option>Vietnamienne</option>
-                <option>Yéménite</option>
-                  <option>Autre</option>
-                </optgroup>
-              </select>
-            </div>
-            <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez choisir votre nationalité.</span>
-          </div>
-          <div class="field" data-field>
-            <label for="city">Ville de résidence <span class="req">*</span></label>
-            <div class="input-wrap">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
-              <input type="text" id="city" name="ville" list="cityList" autocomplete="address-level2" required minlength="2">
-              <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <datalist id="cityList"><option value="Paris"><option value="Marseille"><option value="Lyon"><option value="Toulouse"><option value="Nice"><option value="Nantes"><option value="Montpellier"><option value="Strasbourg"><option value="Bordeaux"><option value="Lille"><option value="Rennes"><option value="Reims"><option value="Toulon"><option value="Saint-Étienne"><option value="Le Havre"><option value="Grenoble"><option value="Dijon"><option value="Angers"><option value="Nîmes"><option value="Clermont-Ferrand"><option value="Casablanca"><option value="Rabat"><option value="Marrakech"><option value="Fès"><option value="Tanger"><option value="Agadir"><option value="Meknès"><option value="Oujda"><option value="Kénitra"><option value="Tétouan"><option value="Alger"><option value="Oran"><option value="Tunis"><option value="Bruxelles"><option value="Genève"><option value="Lausanne"><option value="Montréal"><option value="Dakar"><option value="Abidjan"></datalist>
-            </div>
-            <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer votre ville.</span>
-          </div>
-        </div>
-
-        <div class="field" data-field>
-          <label for="address">Adresse de résidence <span class="req">*</span></label>
-          <span class="hint">Identique à celle figurant sur votre facture d'eau, d'électricité ou de téléphone.</span>
-          <div class="input-wrap">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <textarea id="address" name="adresse_residence" rows="2" autocomplete="street-address" required minlength="8"></textarea>
-            <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-          <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer votre adresse complète.</span>
+          <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer votre nom et prénom.</span>
         </div>
 
         <div class="field" data-field>
           <label for="email">Adresse e-mail <span class="req">*</span></label>
+          <div class="email-warn" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span><b>Votre e-mail doit être 100 % correct.</b> C'est à cette adresse que vous recevrez les offres d'emploi. Une seule faute de frappe et vous ne recevrez rien. Vérifiez-le bien avant d'envoyer.</span>
+          </div>
           <div class="input-wrap">
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required>
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" required>
             <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
+          <button type="button" class="email-suggest" id="emailSuggest"></button>
           <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer une adresse e-mail valide.</span>
         </div>
 
@@ -502,12 +348,55 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
   var consent = document.getElementById('consent');
   var phoneRe = /^[0-9][0-9\s().-]{5,16}$/;
 
-  // Birth date: must be at least 16 and at most 100 years ago
-  var bd = document.getElementById('birth_date');
-  var now = new Date();
-  function iso(d) { return d.toISOString().slice(0, 10); }
-  bd.max = iso(new Date(now.getFullYear() - 16, now.getMonth(), now.getDate()));
-  bd.min = iso(new Date(now.getFullYear() - 100, now.getMonth(), now.getDate()));
+  // Email typo check: "gmial.com" → suggests "gmail.com"
+  var emailEl = document.getElementById('email');
+  var suggestEl = document.getElementById('emailSuggest');
+  var knownDomains = ['gmail.com', 'hotmail.com', 'hotmail.fr', 'outlook.com', 'outlook.fr', 'yahoo.com', 'yahoo.fr',
+    'icloud.com', 'live.com', 'live.fr', 'msn.com', 'orange.fr', 'free.fr', 'sfr.fr', 'laposte.net', 'wanadoo.fr',
+    'aol.com', 'gmx.fr', 'protonmail.com', 'proton.me'];
+  function distance(a, b) {
+    var d = [];
+    for (var i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (var j = 1; j <= b.length; j++) { d[0][j] = j; }
+    for (i = 1; i <= a.length; i++) {
+      for (j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+  function checkEmailTypo() {
+    var v = emailEl.value.trim().toLowerCase();
+    var at = v.lastIndexOf('@');
+    var domain = at > 0 ? v.slice(at + 1) : '';
+    var best = null;
+    if (domain && knownDomains.indexOf(domain) === -1) {
+      knownDomains.forEach(function (k) {
+        var dist = distance(domain, k);
+        if (dist > 0 && dist <= 2 && (!best || dist < best.dist)) best = { domain: k, dist: dist };
+      });
+    }
+    if (best) {
+      var fixed = v.slice(0, at + 1) + best.domain;
+      suggestEl.innerHTML = '';
+      suggestEl.appendChild(document.createTextNode('Vouliez-vous dire '));
+      var b = document.createElement('b'); b.textContent = fixed; suggestEl.appendChild(b);
+      suggestEl.appendChild(document.createTextNode(' ? (cliquez pour corriger)'));
+      suggestEl.dataset.fix = fixed;
+      suggestEl.classList.add('show');
+    } else {
+      suggestEl.classList.remove('show');
+    }
+  }
+  emailEl.addEventListener('blur', checkEmailTypo);
+  emailEl.addEventListener('input', function () { if (suggestEl.classList.contains('show')) checkEmailTypo(); });
+  suggestEl.addEventListener('click', function () {
+    emailEl.value = suggestEl.dataset.fix;
+    suggestEl.classList.remove('show');
+    emailEl.dispatchEvent(new Event('input'));
+    emailEl.focus();
+  });
 
   function isValid(input) {
     var v = input.value.trim();
@@ -517,7 +406,7 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
   }
 
   function update(field, showError) {
-    var input = field.querySelector('input,textarea,select');
+    var input = field.querySelector('input');
     var ok = isValid(input);
     field.querySelector('.input-wrap').classList.toggle('valid', ok);
     if (ok) field.classList.remove('invalid');
@@ -526,13 +415,13 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
   }
 
   function progress() {
-    var done = fields.filter(function (f) { return isValid(f.querySelector('input,textarea,select')); }).length;
+    var done = fields.filter(function (f) { return isValid(f.querySelector('input')); }).length;
     document.getElementById('progressFill').style.width = (done / fields.length * 100) + '%';
     document.getElementById('progressText').textContent = done + '/' + fields.length;
   }
 
   fields.forEach(function (field) {
-    var input = field.querySelector('input,textarea,select');
+    var input = field.querySelector('input');
     input.addEventListener('input', function () { update(field, field.classList.contains('invalid')); progress(); });
     input.addEventListener('change', function () { update(field, false); progress(); });
     input.addEventListener('blur', function () { if (input.value.trim()) update(field, true); });
@@ -551,7 +440,7 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
     }
     if (firstBad) {
       firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      var el = firstBad.querySelector('input,textarea,select');
+      var el = firstBad.querySelector('input');
       if (el) setTimeout(function () { el.focus({ preventScroll: true }); }, 300);
       return;
     }
@@ -577,11 +466,8 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
     })
       .then(function (res) {
         if (!res.ok) throw new Error('bad status');
-        var first = document.getElementById('first_name').value.trim();
-        var middle = document.getElementById('middle_name').value.trim();
-        var last = document.getElementById('last_name').value.trim();
-        document.getElementById('successName').textContent = first;
-        var fullName = [first, middle, last].filter(Boolean).join(' ');
+        var fullName = document.getElementById('full_name').value.trim().replace(/\s+/g, ' ');
+        document.getElementById('successName').textContent = fullName.split(' ')[0];
         var msg = "Bonjour, je viens de remplir le formulaire de candidature sur rank-edge.com.\n\n" +
           "Nom : " + fullName + "\n" +
           "E-mail : " + document.getElementById('email').value.trim() + "\n\n" +
