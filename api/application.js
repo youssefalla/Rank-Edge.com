@@ -30,6 +30,8 @@ module.exports = async function handler(req, res) {
     email: String(body.email || '').trim().slice(0, 200),
     whatsapp: String(body.whatsapp || '').trim().slice(0, 40)
   };
+  // Which form the lead came from: /application (FR, default) or /Bewerbung (DE)
+  var source = body.langue === 'de' ? 'Bewerbung (DE)' : 'Candidature (FR)';
 
   if (!data.nomComplet || !data.whatsapp ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
@@ -47,7 +49,8 @@ module.exports = async function handler(req, res) {
   var rows = [
     ['Nom complet', esc(data.nomComplet)],
     ['E-mail', '<a href="mailto:' + esc(data.email) + '">' + esc(data.email) + '</a>'],
-    ['WhatsApp', '<a href="' + esc(waLink) + '">' + esc(data.whatsapp) + '</a>']
+    ['WhatsApp', '<a href="' + esc(waLink) + '">' + esc(data.whatsapp) + '</a>'],
+    ['Formulaire', esc(source)]
   ];
 
   var html =
@@ -63,7 +66,8 @@ module.exports = async function handler(req, res) {
   var text = [
     'Nom complet : ' + data.nomComplet,
     'E-mail : ' + data.email,
-    'WhatsApp : ' + data.whatsapp
+    'WhatsApp : ' + data.whatsapp,
+    'Formulaire : ' + source
   ].join('\n');
 
   var emailOk = false;
@@ -78,7 +82,7 @@ module.exports = async function handler(req, res) {
         from: process.env.RESEND_FROM || 'RankEdge <onboarding@resend.dev>',
         to: [process.env.RESEND_TO || 'youssefalla674@gmail.com'],
         reply_to: data.email,
-        subject: 'Nouvelle candidature — ' + data.nomComplet,
+        subject: (body.langue === 'de' ? 'Neue Bewerbung (DE) — ' : 'Nouvelle candidature — ') + data.nomComplet,
         html: html,
         text: text
       })
