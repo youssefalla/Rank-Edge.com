@@ -1,8 +1,8 @@
 // Vercel serverless function: receives the /application form and emails it via Resend.
 // Env vars (Vercel → Project → Settings → Environment Variables):
 //   RESEND_API_KEY  (required)
-//   RESEND_FROM     (optional, e.g. "RankEdge <candidature@rank-edge.com>" once the domain is verified)
-//   RESEND_TO       (optional, defaults to youssefalla674@gmail.com)
+//   RESEND_FROM     (optional, defaults to "RankEdge <candidature@rank-edge.com>"; rank-edge.com is verified in Resend)
+//   RESEND_TO       (optional, extra comma-separated recipients; youssefalla674@gmail.com and contactzaazoua@gmail.com always get it)
 //   GOOGLE_SHEET_WEBHOOK_URL + GOOGLE_SHEET_SECRET  (optional: also add each lead as a row in Google Sheets)
 
 function esc(v) {
@@ -70,28 +70,37 @@ module.exports = async function handler(req, res) {
     'Formulaire : ' + source
   ].join('\n');
 
-  var emailOk = false;
-  try {
-    var r = await fetch('https://api.resend.com/emails', {
+  // Every lead is emailed to each recipient separately, so one failing address never blocks the others
+  var recipients = ['youssefalla674@gmail.com', 'contactzaazoua@gmail.com']
+    .concat(String(process.env.RESEND_TO || '').split(','))
+    .map(function (e) { return e.trim().toLowerCase(); })
+    .filter(function (e, i, all) { return e && all.indexOf(e) === i; });
+
+  var results = await Promise.all(recipients.map(function (to) {
+    return fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + process.env.RESEND_API_KEY,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM || 'RankEdge <onboarding@resend.dev>',
-        to: [process.env.RESEND_TO || 'youssefalla674@gmail.com'],
+        from: process.env.RESEND_FROM || 'RankEdge <candidature@rank-edge.com>',
+        to: [to],
         reply_to: data.email,
         subject: (body.langue === 'de' ? 'Neue Bewerbung (DE) — ' : 'Nouvelle candidature — ') + data.nomComplet,
         html: html,
         text: text
       })
+    }).then(async function (r) {
+      if (r.ok) return true;
+      console.error('Resend error for ' + to, r.status, await r.text());
+      return false;
+    }).catch(function (err) {
+      console.error('Resend request failed for ' + to, err);
+      return false;
     });
-    if (r.ok) emailOk = true;
-    else console.error('Resend error', r.status, await r.text());
-  } catch (err) {
-    console.error('Resend request failed', err);
-  }
+  }));
+  var emailOk = results.indexOf(true) !== -1;
 
   var sheetOk = await sheetDone;
   // The lead is kept if it reached either the inbox or the sheet
