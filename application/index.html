@@ -105,6 +105,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
 .email-suggest b{text-decoration:underline}
 .email-suggest.show{display:block}
 .wa .ico{color:#25D366 !important;opacity:0.85}
+.hint{font-size:12px;color:rgba(255,255,255,0.38);line-height:1.5}
+#iban{text-transform:uppercase;letter-spacing:0.5px}
 
 /* Consent */
 .consent{display:flex;gap:12px;align-items:flex-start;margin-top:1.6rem;cursor:pointer;font-size:13px;
@@ -168,6 +170,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
   .card{padding:1.4rem 1.1rem;border-radius:18px}
   .success-box{padding:2.5rem 1.1rem}
   .field input,.cc-wrap select{font-size:16px}
+  #iban{letter-spacing:0}
 }
 </style>
 
@@ -227,7 +230,7 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
 
     <div class="progress" aria-hidden="true">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      <span class="progress-text" id="progressText">0/3</span>
+      <span class="progress-text" id="progressText">0/4</span>
     </div>
 
     <form id="appForm" action="/api/application" method="POST" novalidate>
@@ -293,6 +296,17 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
           </div>
           <input type="hidden" name="whatsapp" id="whatsapp_full">
           <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Veuillez entrer un numéro WhatsApp valide.</span>
+        </div>
+
+        <div class="field" data-field>
+          <label for="iban">IBAN <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M12 3 3 8v2h18V8z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/></svg>
+            <input type="text" id="iban" name="iban" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="42" required>
+            <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <span class="hint">Vous le trouvez dans votre application bancaire ou sur votre RIB (commence par FR76…).</span>
+          <span class="err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>IBAN invalide. Vérifiez qu'il est complet et sans erreur.</span>
         </div>
 
         <label class="consent" id="consentLabel">
@@ -398,8 +412,29 @@ src="https://www.facebook.com/tr?id=1845641003075161&ev=PageView&noscript=1"
     emailEl.focus();
   });
 
+  // IBAN: grouped by 4 while typing, checked with the official mod-97 checksum
+  var ibanEl = document.getElementById('iban');
+  function ibanClean(v) { return v.replace(/[^0-9a-z]/gi, '').toUpperCase(); }
+  function ibanValid(v) {
+    var x = ibanClean(v);
+    if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(x)) return false;
+    if (x.slice(0, 2) === 'FR' && x.length !== 27) return false;
+    var r = x.slice(4) + x.slice(0, 4), rem = 0;
+    for (var i = 0; i < r.length; i++) {
+      var c = r.charCodeAt(i), n = c >= 65 ? String(c - 55) : r[i];
+      for (var k = 0; k < n.length; k++) rem = (rem * 10 + (+n[k])) % 97;
+    }
+    return rem === 1;
+  }
+  ibanEl.addEventListener('input', function () {
+    var atEnd = ibanEl.selectionStart === ibanEl.value.length;
+    var grouped = ibanClean(ibanEl.value).slice(0, 34).replace(/(.{4})(?=.)/g, '$1 ');
+    if (atEnd && grouped !== ibanEl.value) ibanEl.value = grouped;
+  });
+
   function isValid(input) {
     var v = input.value.trim();
+    if (input.id === 'iban') return ibanValid(v);
     if (input.type === 'tel') return phoneRe.test(v) && v.replace(/\D/g, '').length >= 6;
     if (!v) return false;
     return input.checkValidity();

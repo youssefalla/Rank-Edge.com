@@ -11,6 +11,20 @@ function esc(v) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+function formatIban(v) { return v.replace(/(.{4})(?=.)/g, '$1 '); }
+
+// Official IBAN check (ISO 13616 mod-97)
+function ibanValid(x) {
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(x)) return false;
+  if (x.slice(0, 2) === 'FR' && x.length !== 27) return false;
+  var r = x.slice(4) + x.slice(0, 4), rem = 0;
+  for (var i = 0; i < r.length; i++) {
+    var c = r.charCodeAt(i), n = c >= 65 ? String(c - 55) : r[i];
+    for (var k = 0; k < n.length; k++) rem = (rem * 10 + (+n[k])) % 97;
+  }
+  return rem === 1;
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -28,13 +42,16 @@ module.exports = async function handler(req, res) {
   var data = {
     nomComplet: String(body.nom_complet || '').trim().replace(/\s+/g, ' ').slice(0, 200),
     email: String(body.email || '').trim().slice(0, 200),
-    whatsapp: String(body.whatsapp || '').trim().slice(0, 40)
+    whatsapp: String(body.whatsapp || '').trim().slice(0, 40),
+    iban: String(body.iban || '').replace(/[^0-9a-z]/gi, '').toUpperCase().slice(0, 34)
   };
   // Which form the lead came from: /application (FR, default) or /Bewerbung (DE)
   var source = body.langue === 'de' ? 'Bewerbung (DE)' : 'Candidature (FR)';
 
   if (!data.nomComplet || !data.whatsapp ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ||
+      // IBAN is required on the French form (/application) only
+      (body.langue !== 'de' && !ibanValid(data.iban))) {
     return res.status(400).json({ error: 'Champs manquants ou invalides' });
   }
 
@@ -50,8 +67,9 @@ module.exports = async function handler(req, res) {
     ['Nom complet', esc(data.nomComplet)],
     ['E-mail', '<a href="mailto:' + esc(data.email) + '">' + esc(data.email) + '</a>'],
     ['WhatsApp', '<a href="' + esc(waLink) + '">' + esc(data.whatsapp) + '</a>'],
+    ['IBAN', esc(formatIban(data.iban))],
     ['Formulaire', esc(source)]
-  ];
+  ].filter(function (r) { return r[0] !== 'IBAN' || data.iban; });
 
   var html =
     '<div style="font-family:Arial,sans-serif;max-width:560px">' +
@@ -67,8 +85,9 @@ module.exports = async function handler(req, res) {
     'Nom complet : ' + data.nomComplet,
     'E-mail : ' + data.email,
     'WhatsApp : ' + data.whatsapp,
+    data.iban ? 'IBAN : ' + formatIban(data.iban) : '',
     'Formulaire : ' + source
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 
   // Every lead is emailed to each recipient separately, so one failing address never blocks the others
   var recipients = ['youssefalla674@gmail.com', 'contactzaazoua@gmail.com']
@@ -123,7 +142,8 @@ async function saveToSheet(data) {
         row: {
           'Nom': data.nomComplet,
           'E-mail': data.email,
-          'WhatsApp': data.whatsapp
+          'WhatsApp': data.whatsapp,
+          'IBAN': formatIban(data.iban)
         }
       })),
       signal: AbortSignal.timeout(8000)
