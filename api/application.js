@@ -2,7 +2,7 @@
 // Env vars (Vercel → Project → Settings → Environment Variables):
 //   RESEND_API_KEY  (required)
 //   RESEND_FROM     (optional, defaults to "RankEdge <candidature@rank-edge.com>"; rank-edge.com is verified in Resend)
-//   RESEND_TO       (optional, extra comma-separated recipients; FR leads go to youssefalla674@gmail.com and ybenguit4@gmail.com, DE leads go to youssefalla674@gmail.com and contactzaazoua@gmail.com)
+//   RESEND_TO       (optional, extra comma-separated recipients; all leads, FR and DE, go to youssefalla674@gmail.com)
 //   GOOGLE_SHEET_WEBHOOK_URL + GOOGLE_SHEET_SECRET  (optional: also add each lead as a row in Google Sheets)
 
 function esc(v) {
@@ -90,11 +90,8 @@ module.exports = async function handler(req, res) {
   ].filter(Boolean).join('\n');
 
   // Every lead is emailed to each recipient separately, so one failing address never blocks the others
-  // French form (/application) → youssefalla674@gmail.com and ybenguit4@gmail.com
-  // German form (/Bewerbung) → youssefalla674@gmail.com and contactzaazoua@gmail.com
-  var recipients = (body.langue === 'de'
-      ? ['youssefalla674@gmail.com', 'contactzaazoua@gmail.com']
-      : ['youssefalla674@gmail.com', 'ybenguit4@gmail.com'])
+  // Both forms (/application FR and /Bewerbung DE) → youssefalla674@gmail.com only
+  var recipients = ['youssefalla674@gmail.com']
     .concat(String(process.env.RESEND_TO || '').split(','))
     .map(function (e) { return e.trim().toLowerCase(); })
     .filter(function (e, i, all) { return e && all.indexOf(e) === i; });
